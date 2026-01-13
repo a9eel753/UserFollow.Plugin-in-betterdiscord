@@ -1,2 +1,4 @@
 # UserFollow.Plugin-in-betterdiscord
-User Follow To Vc
+Follow a user into voice channels via right click menu
+
+<img src="">
