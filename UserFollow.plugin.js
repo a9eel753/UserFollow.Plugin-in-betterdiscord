@@ -6,7 +6,7 @@
  * @authorId 815634782419025920
  * @source https://github.com/a9eel753/UserFollow.Plugin-in-betterdiscord
  * @changelogDate 2026-12-01
- * @invite https://discord.gg/K2EDEShc5B
+ * @invite K2EDEShc5B
  */
 
 const { ContextMenu, Webpack } = BdApi;
