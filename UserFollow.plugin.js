@@ -4,10 +4,9 @@
  * @version 1.0.0
  * @author 9at
  * @authorId 815634782419025920
- * @source 
-https://github.com/a9eel753/UserFollow.Plugin-in-betterdiscord
+ * @source https://github.com/a9eel753/UserFollow.Plugin-in-betterdiscord
  * @changelogDate 2026-12-01
- *
+ * @source https://discord.gg/K2EDEShc5B
  */
 
 const { ContextMenu, Webpack } = BdApi;
@@ -17,12 +16,22 @@ module.exports = class FollowUserBD {
         this.followUserId = null;
 
         try {
-            this.SelectedChannelStore = Webpack.getModule(m => m?.getVoiceChannelId);
-            this.ChannelActions = Webpack.getModule(m => m?.selectVoiceChannel);
-            this.FluxDispatcher = Webpack.getModule(m => m?.subscribe && m?.dispatch);
+            // البحث بطريقة أحدث وأكثر مرونة
+            this.SelectedChannelStore = Webpack.getModule(m => 
+                m?.getVoiceChannelId && typeof m.getVoiceChannelId === "function"
+            );
+
+            this.ChannelActions = Webpack.getModule(m => 
+                m?.selectVoiceChannel && typeof m.selectVoiceChannel === "function"
+            );
+
+            this.FluxDispatcher = Webpack.getModule(m => 
+                m?.dispatch && m?.subscribe && m?.unsubscribe
+            );
 
             if (!this.FluxDispatcher || !this.ChannelActions || !this.SelectedChannelStore) {
-                throw new Error("Modules not found");
+                BdApi.alert("FollowUser", "❌ Discord changed internal modules.\nPlugin needs update.");
+                return;
             }
 
             this.voiceHandler = (e) => {
@@ -49,7 +58,6 @@ module.exports = class FollowUserBD {
 
         } catch (err) {
             console.error("[FollowUserBD] Start failed:", err);
-            throw err;
         }
     }
 
@@ -79,7 +87,9 @@ module.exports = class FollowUserBD {
                 }
             });
 
-            retVal.props?.children?.splice(1, 0, item);
+            if (Array.isArray(retVal?.props?.children)) {
+                retVal.props.children.splice(1, 0, item);
+            }
         };
 
         this.contextPatches.push(ContextMenu.patch("user-context", patchFunction));
